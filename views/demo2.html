@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>JSONP 调用示例</title>
+</head>
+
+<body>
+    <h1>JSONP 调用示例</h1>
+    <button id="loadBtn">加载数据</button>
+    <pre id="result"></pre>
+
+    <script>
+        function handleResponse(data) {
+            document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+        }
+
+        document.getElementById('loadBtn').addEventListener('click', () => {
+            const script = document.createElement('script');
+            // 指定 callback 参数名和回调函数名
+            script.src = 'http://127.0.0.1/api/jsonp?callback=handleResponse';
+            document.body.appendChild(script);
+
+            // 也可以加载完成后移除 script 标签（选做）
+            script.onload = () => {
+                document.body.removeChild(script);
+            };
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>接口调用示例</title>
+</head>
+
+<body>
+    <h1>接口调用示例 Demo</h1>
+    <button id="fetchBtn">调用接口</button>
+    <pre id="result"></pre>
+
+    <script>
+        document.getElementById('fetchBtn').addEventListener('click', () => {
+            const resultEl = document.getElementById('result');
+            resultEl.textContent = '请求中...';
+            const dataToSend = {
+                name: '张三',
+                id: 1
+            }
+            // 转换成 x-www-form-urlencoded 格式
+            const formBody = new URLSearchParams(dataToSend).toString();
+            fetch('http://127.0.0.1/api/setInfo', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                },
+                body: formBody
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 把返回结果格式化显示
+                    resultEl.textContent = data.data.name
+                })
+                .catch(error => {
+                    resultEl.textContent = '请求出错: ' + error.message;
+                });
+        });
+    </script>
+</body>
+
+</html>

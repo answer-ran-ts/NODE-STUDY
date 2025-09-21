@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>登录</title>
+</head>
+
+<body>
+    <h1>接口调用示例 Demo</h1>
+    <button id="fetchBtn">调用接口</button>
+    <pre id="result"></pre>
+
+    <script>
+        document.getElementById('fetchBtn').addEventListener('click', () => {
+            const resultEl = document.getElementById('result');
+            resultEl.textContent = '请求中...';
+            fetch('http://127.0.0.1/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username: 'admin', password: '123456' })
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 把返回结果格式化显示
+                    // resultEl.textContent = data.data.name
+                    if (data.data) {
+                        getUserInfo(resultEl, data.data)
+                    }
+
+                })
+                .catch(error => {
+                    resultEl.textContent = '请求出错: ' + error.message;
+                });
+        });
+
+        function getUserInfo(resultEl, token) {
+            // 转换成 x-www-form-urlencoded 格式
+            fetch('http://127.0.0.1/api/getInfo', {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                },
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log(data, 68);
+                    if (data.status === 0) {
+                        resultEl.textContent = data.data.username;
+                    }
+                })
+                .catch(error => {
+                    resultEl.textContent = '请求出错: ' + error.message;
+                });
+        }
+    </script>
+</body>
+
+</html>
